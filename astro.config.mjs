@@ -13,6 +13,7 @@ const independentAppPaths = [
   '/grvmkr',
   '/memory-kmm-compose',
   '/schengen-calculator',
+  '/shed-designer',
   '/tiles',
   '/trip-planner',
 ];

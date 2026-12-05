@@ -7,6 +7,7 @@ export const projectIcons: Record<string, string> = {
   'schengen-calculator': 'schengen',
   'mortgage-calculator': 'mortgage',
   'home-survey-levels': 'survey',
+  'shed-designer': 'home',
   'memory': 'memory',
   'six-second-scribbles': 'scribbles',
   'location-alarm': 'location-alarm',

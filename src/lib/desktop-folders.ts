@@ -29,7 +29,7 @@ export const desktopFolders: DesktopFolder[] = [
     id: 'house-stuff',
     name: 'House Stuff',
     icon: 'home',
-    items: ['mortgage-calculator', 'home-survey-levels'],
+    items: ['mortgage-calculator', 'home-survey-levels', 'shed-designer'],
     order: 2,
   },
 ];
