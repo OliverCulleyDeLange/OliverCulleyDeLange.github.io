@@ -4,6 +4,7 @@ export const projectIcons: Record<string, string> = {
   'free-custom-ecards': 'ecards',
   'grvmkr': 'grvmkr',
   'trip-scheduler': 'trip-scheduler',
+  'workday-planner': 'workday',
   'schengen-calculator': 'schengen',
   'mortgage-calculator': 'mortgage',
   'home-survey-levels': 'survey',

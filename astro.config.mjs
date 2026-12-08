@@ -16,6 +16,7 @@ const independentAppPaths = [
   '/shed-designer',
   '/tiles',
   '/trip-planner',
+  '/workday-planner',
 ];
 
 // https://astro.build/config
