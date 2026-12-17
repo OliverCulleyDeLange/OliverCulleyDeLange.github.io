@@ -348,6 +348,7 @@ export function createDolphinOlympics(canvas: HTMLCanvasElement, options: Dolphi
       if (touch.active) {
         event.preventDefault();
         touch.move(event.pointerId, x, y);
+        if (game && !game.paused) touch.update(game.player);
       }
       return;
     }
@@ -428,7 +429,9 @@ export function createDolphinOlympics(canvas: HTMLCanvasElement, options: Dolphi
       steps++;
       frame++;
       if (game) {
-        if (touch.active && !game.paused) touch.update(game.player);
+        /* Also when no finger is down, so the touch turn boost is
+           dropped the step after the last finger lifts. */
+        if (!game.paused) touch.update(game.player);
         game.frame();
         /* The accumulator is how far wall time has run ahead of the
            simulation, so this stamp is when the step just taken landed.

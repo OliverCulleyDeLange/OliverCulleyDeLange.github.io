@@ -14,15 +14,20 @@ import type { Player } from './player';
 
    Nothing here touches the physics. Every frame it works out which of Left
    and Right brings the dolphin round to the finger's heading and holds it
-   the way a key would, so tricks, animations and scoring stay exactly as
-   they are on a keyboard. */
+   the way a key would, so tricks and animations work as they do on a
+   keyboard. The one difference is speed: a finger turns the dolphin
+   TOUCH_TURN_BOOST times faster than a key, in the water and in the air. */
 
 /* Stage pixels the finger has to travel before it means a direction. */
 const DEAD_ZONE = 12;
-/* Past this, the anchor follows, so turning back is instant rather than
-   having to drag all the way across the stick first. The renderer draws
-   the stick at this radius. */
+/* The radius the renderer draws the stick at. The anchor never moves:
+   the finger can go past the ring, and the knob just stops at its edge. */
 export const STICK_REACH = 90;
+/* How much faster the dolphin turns while a finger steers, in water and
+   in the air alike. A keyboard turn is a held key; a finger is a heading
+   it should already be facing, and at the keyboard rate a U-turn from a
+   slow swim takes about three seconds. */
+export const TOUCH_TURN_BOOST = 2;
 /* Let go of the turn once the heading is within this much of one frame's
    worth of turning: any closer and the dolphin hunts around the heading. */
 const ALIGNED = 0.9;
@@ -81,19 +86,11 @@ export class TouchControls {
     if (pointerId !== this.stick) return;
     this.x = x;
     this.y = y;
-    let dx = x - this.ax;
-    let dy = y - this.ay;
-    const distance = Math.hypot(dx, dy);
-    if (distance < DEAD_ZONE) {
+    const dx = x - this.ax;
+    const dy = y - this.ay;
+    if (Math.hypot(dx, dy) < DEAD_ZONE) {
       this.heading = null;
       return;
-    }
-    if (distance > STICK_REACH) {
-      const drag = (distance - STICK_REACH) / distance;
-      this.ax += dx * drag;
-      this.ay += dy * drag;
-      dx = x - this.ax;
-      dy = y - this.ay;
     }
     this.heading = deg(Math.atan2(dy, dx));
   }
@@ -110,9 +107,12 @@ export class TouchControls {
     if (pointerId === this.stick) this.reset();
   }
 
-  /* Once per simulation step: hold whichever turn closes the gap between
-     the dolphin's heading and the finger's, and let go once it is there. */
+  /* Every simulation step, and straight after each finger move so a new
+     direction does not wait for the next step: hold whichever turn closes
+     the gap between the dolphin's heading and the finger's, and let go
+     once it is there. */
   update(player: Player): void {
+    player.turnBoost = this.stick === null ? 1 : TOUCH_TURN_BOOST;
     if (this.stick === null || this.heading === null) {
       this.stopTurning();
       return;

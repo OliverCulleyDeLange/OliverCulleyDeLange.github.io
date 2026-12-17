@@ -55,6 +55,9 @@ export class Player {
   moving = false;
   turningLeft = false;
   turningRight = false;
+  /* Multiplies turnRate. The touch stick raises it while a finger steers,
+     because pointing a finger asks for a heading now, not a held key. */
+  turnBoost = 1;
   upsideDown = false;
   slowingDown = false;
   jumping = false;
@@ -290,7 +293,7 @@ export class Player {
       else if (amount > -airMin && amount < 0) amount = -airMin;
       if (this.rolling) amount /= 1.3;
     }
-    return amount;
+    return amount * this.turnBoost;
   }
 
   private turn(dir: 'left' | 'right'): void {
