@@ -19,9 +19,8 @@ import type { Player } from './player';
 
 /* Stage pixels the finger has to travel before it means a direction. */
 const DEAD_ZONE = 12;
-/* Past this, the anchor follows, so turning back is instant rather than
-   having to drag all the way across the stick first. The renderer draws
-   the stick at this radius. */
+/* The radius the renderer draws the stick at. The anchor never moves:
+   the finger can go past the ring, and the knob just stops at its edge. */
 export const STICK_REACH = 90;
 /* Let go of the turn once the heading is within this much of one frame's
    worth of turning: any closer and the dolphin hunts around the heading. */
@@ -81,19 +80,11 @@ export class TouchControls {
     if (pointerId !== this.stick) return;
     this.x = x;
     this.y = y;
-    let dx = x - this.ax;
-    let dy = y - this.ay;
-    const distance = Math.hypot(dx, dy);
-    if (distance < DEAD_ZONE) {
+    const dx = x - this.ax;
+    const dy = y - this.ay;
+    if (Math.hypot(dx, dy) < DEAD_ZONE) {
       this.heading = null;
       return;
-    }
-    if (distance > STICK_REACH) {
-      const drag = (distance - STICK_REACH) / distance;
-      this.ax += dx * drag;
-      this.ay += dy * drag;
-      dx = x - this.ax;
-      dy = y - this.ay;
     }
     this.heading = deg(Math.atan2(dy, dx));
   }
@@ -110,8 +101,10 @@ export class TouchControls {
     if (pointerId === this.stick) this.reset();
   }
 
-  /* Once per simulation step: hold whichever turn closes the gap between
-     the dolphin's heading and the finger's, and let go once it is there. */
+  /* Every simulation step, and straight after each finger move so a new
+     direction does not wait for the next step: hold whichever turn closes
+     the gap between the dolphin's heading and the finger's, and let go
+     once it is there. */
   update(player: Player): void {
     if (this.stick === null || this.heading === null) {
       this.stopTurning();

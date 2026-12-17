@@ -348,6 +348,7 @@ export function createDolphinOlympics(canvas: HTMLCanvasElement, options: Dolphi
       if (touch.active) {
         event.preventDefault();
         touch.move(event.pointerId, x, y);
+        if (game && !game.paused) touch.update(game.player);
       }
       return;
     }
