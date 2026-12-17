@@ -14,20 +14,14 @@ import type { Player } from './player';
 
    Nothing here touches the physics. Every frame it works out which of Left
    and Right brings the dolphin round to the finger's heading and holds it
-   the way a key would, so tricks and animations work as they do on a
-   keyboard. The one difference is speed: a finger turns the dolphin
-   TOUCH_TURN_BOOST times faster than a key, in the water and in the air. */
+   the way a key would, so tricks, animations and scoring stay exactly as
+   they are on a keyboard. */
 
 /* Stage pixels the finger has to travel before it means a direction. */
 const DEAD_ZONE = 12;
 /* The radius the renderer draws the stick at. The anchor never moves:
    the finger can go past the ring, and the knob just stops at its edge. */
 export const STICK_REACH = 90;
-/* How much faster the dolphin turns while a finger steers, in water and
-   in the air alike. A keyboard turn is a held key; a finger is a heading
-   it should already be facing, and at the keyboard rate a U-turn from a
-   slow swim takes about three seconds. */
-export const TOUCH_TURN_BOOST = 2;
 /* Let go of the turn once the heading is within this much of one frame's
    worth of turning: any closer and the dolphin hunts around the heading. */
 const ALIGNED = 0.9;
@@ -112,7 +106,6 @@ export class TouchControls {
      the gap between the dolphin's heading and the finger's, and let go
      once it is there. */
   update(player: Player): void {
-    player.turnBoost = this.stick === null ? 1 : TOUCH_TURN_BOOST;
     if (this.stick === null || this.heading === null) {
       this.stopTurning();
       return;
